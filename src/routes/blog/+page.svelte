@@ -92,9 +92,9 @@
 							</p>
 							<span class="mt-6 inline-flex items-center text-sm font-semibold text-forest-800">
 								Open tutorial
-								<span aria-hidden="true" class="ml-2 transition group-hover:translate-x-1"
-									>-&gt;</span
-								>
+								<span aria-hidden="true" class="ml-2 transition group-hover:translate-x-1">
+									-&gt;
+								</span>
 							</span>
 						</a>
 					{/each}

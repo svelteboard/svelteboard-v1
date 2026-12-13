@@ -1,86 +1,45 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
-		<script>
-			let __unmount_previous;
-
-			function sendMessage(type, data) {
-				window.parent.postMessage({ type, data }, '*');
+		<meta charset="utf-8" />
+		<style>
+			body {
+				font:
+					16px/1.5 system-ui,
+					sans-serif;
+				color: #172820;
+				margin: 0;
 			}
-
-			function wait_for_body() {
-				if (document.body) return Promise.resolve();
-
-				return new Promise((resolve) => {
-					window.addEventListener('DOMContentLoaded', resolve, { once: true });
-				});
-			}
-
-			async function load_component(compiledCode) {
-				try {
-					await wait_for_body();
-
-					// Create a Blob from the compiled code
-					const blob = new Blob([compiledCode], { type: 'application/javascript' });
-					const url = URL.createObjectURL(blob);
-
-					// Dynamically import the Svelte module from the Blob URL
-					const module = await import(url);
-
-					// Extract the exported values from the module
-					const { mount, unmount, App, untrack } = module;
-
-					// Revoke the Blob URL when no longer needed
-					URL.revokeObjectURL(url);
-
-					// Remove any existing Svelte styles
-					const styles = document.querySelectorAll('style[id^=svelte-]');
-					let i = styles.length;
-					while (i--) styles[i].parentNode.removeChild(styles[i]);
-
-					// Unmount the previous component if it exists
-					if (__unmount_previous) {
-						try {
-							__unmount_previous();
-						} catch (err) {
-							console.error('Error unmounting previous component:', err);
-							sendMessage('error', 'Error unmounting previous component: ' + err.message);
-						}
-					}
-
-					// Clear the document body
-					document.body.innerHTML = '';
-
-					// Mount the new component
-					const app = mount(App, { target: document.body });
-
-					// Store the unmount function for the current component
-					__unmount_previous = () => unmount(app);
-				} catch (error) {
-					console.error('Error evaluating Svelte component:', error);
-					sendMessage('error', 'Error evaluating Svelte component: ' + error.message);
-				}
-			}
-
-			window.addEventListener(
-				'message',
-				(event) => {
-					const { type, data } = event.data;
-
-					if (type === 'update') {
-						// Check if the compiled code is a string
-
-						if (typeof data.code === 'string') {
-							load_component(data.code);
-						} else {
-							// sendMessage('error', 'Invalid compiled code format');
-						}
-					}
-				},
-				false
-			);
-		</script>
-		<script src="https://cdn.tailwindcss.com"></script>
+		</style>
 	</head>
-	<body></body>
+	<body>
+		<script>
+			document.currentScript.remove();
+			const report = (error) => parent.postMessage({ error: String(error?.message || error) }, '*');
+			addEventListener('error', (event) => report(event.error || event.message));
+			addEventListener('unhandledrejection', (event) => report(event.reason));
+			function moduleUrl(source) {
+				return URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+			}
+
+			// One run per opaque-origin frame. Replacing the frame also disposes timers,
+			// styles, object URLs and any pending asynchronous work from the previous run.
+			async function run(event) {
+				if (event.source !== parent || event.data?.type !== 'run') return;
+				removeEventListener('message', run);
+				const { modules, code, tailwind } = event.data;
+				const imports = {};
+				for (const [name, source] of Object.entries(modules)) imports[name] = moduleUrl(source);
+				const map = document.createElement('script');
+				map.type = 'importmap';
+				map.textContent = JSON.stringify({ imports });
+				document.head.append(map);
+				if (tailwind) await import(moduleUrl(tailwind));
+				const { mount, App } = await import(moduleUrl(code));
+				mount(App, { target: document.body });
+				parent.postMessage({ ready: true }, '*');
+			}
+			addEventListener('message', run);
+		</script>
+	</body>
 </html>

@@ -1,0 +1,10 @@
+<script>
+	import Rating from './Rating.svelte';
+	let score = $state(3);
+</script>
+
+<main class="p-6">
+	<h2 class="text-xl font-semibold">Rate this recipe</h2>
+	<Rating value={score} choose={n => score = n} />
+	<p aria-live="polite">{score} out of 5</p>
+</main>

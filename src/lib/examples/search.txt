@@ -1,0 +1,22 @@
+<script>
+	const books = ['Kindred', 'Dune', 'The Left Hand of Darkness'];
+	let query = $state('');
+	let matches = $derived(books.filter(title =>
+		title.toLowerCase().includes(query.trim().toLowerCase())
+	));
+</script>
+
+<main class="p-6">
+	<label>
+		Find a book
+		<input type="search" bind:value={query}
+			class="mt-2 block w-full rounded border p-2" />
+	</label>
+	<ul class="mt-4 divide-y divide-black/10">
+		{#each matches as title}
+			<li class="py-2">{title}</li>
+		{:else}
+			<li>No books match your search.</li>
+		{/each}
+	</ul>
+</main>

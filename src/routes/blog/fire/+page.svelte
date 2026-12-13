@@ -1,5 +1,8 @@
 <script>
-	let rotateX, rotateY, innerHeight, innerWidth;
+	let rotateX = 0,
+		rotateY = 0,
+		innerHeight,
+		innerWidth;
 
 	function handleMousemove(event) {
 		rotateX = (event.clientX - innerWidth / 2) / innerWidth;
@@ -7,7 +10,7 @@
 	}
 </script>
 
-<svelte:window bind:innerHeight bind:innerWidth on:mousemove={handleMousemove} />
+<svelte:window bind:innerHeight bind:innerWidth on:pointermove={handleMousemove} />
 
 <div class="bg-slate-900 min-h-screen marshmallow">
 	<div class="relative z-0 h-72 sm:h-96 -mb-72 sm:-mb-96">
@@ -16,12 +19,12 @@
 				xmlns="http://www.w3.org/2000/svg"
 				version="1.1"
 				xmlns:xlink="http://www.w3.org/1999/xlink"
-				xmlns:svgjs="http://svgjs.dev/svgjs"
 				viewBox="0 0 1700 700"
 				width="1700"
 				height="700"
-				><defs
-					><filter
+			>
+				<defs>
+					<filter
 						id="nnnoise-filter"
 						x="-20%"
 						y="-20%"
@@ -57,42 +60,40 @@
 						>
 							<feDistantLight azimuth="3" elevation="28" />
 						</feSpecularLighting>
-					</filter></defs
-				><rect width="1700" height="700" fill="#0f172a" /><rect
+					</filter>
+				</defs><rect width="1700" height="700" fill="#0f172a" /><rect
 					width="1700"
 					height="700"
 					fill="hsl(0, 0%, 100%)"
 					filter="url(#nnnoise-filter)"
-				/></svg
-			>
+				/>
+			</svg>
 		</div>
 	</div>
-	<h2
+	<h1
 		class="text-center text-white text-3xl sm:text-7xl tracking-tighter font-semibold pt-20 -mb-52 z-10 relative"
 	>
-		Tutorials <br />
-		Code Snippets and <br />
-		Svmore Coming soon.
-	</h2>
+		Move the pointer<br />to tilt the flame
+	</h1>
 	<div
 		class="max-w-full w-40 m-auto relative h-72 z-20 -mb-8"
 		style="transform: perspective(4cm) rotateX({rotateY * 15}deg) rotateY({rotateX * 20}deg);"
 	>
 		<div
 			class="absolute w-28 sm:w-28 h-24 sm:h-48 bg-slate-700 -rotate-12 -left-16 blur-3xl animate-pulse"
-		/>
+		></div>
 		<div
 			class="absolute w-28 sm:w-40 h-20 sm:h-40 bg-slate-700/70 top-20 sm:top-24 rotate-12 right-0 blur-3xl animate-pulse"
-		/>
+		></div>
 		<div
 			class="absolute w-28 sm:w-40 h-20 sm:h-40 bg-yellow-600/80 blur-3xl -rotate-6 -left-4 top-28 sm:top-32 animate-glow"
-		/>
+		></div>
 		<div
 			class="absolute w-28 sm:w-40 h-20 sm:h-40 bg-red-600/80 blur-3xl -rotate-6 -left-4 top-32 sm:top-52 animate-glow2"
-		/>
+		></div>
 		<div
 			class="absolute w-40 h-40 bg-orange-600/70 blur-3xl -rotate-6 left-4 top-40 sm:top-48 animate-glow"
-		/>
+		></div>
 	</div>
 	<div class="w-full relative">
 		<svg
@@ -123,10 +124,10 @@
 	<div class="max-w-full w-32 sm:w-60 m-auto -mt-4 sm:-mt-8 left relative">
 		<div
 			class="bg-gradient-to-r from-yellow-900 to-yellow-800/90 rounded-md w-full h-3 sm:h-4 absolute -rotate-12"
-		/>
+		></div>
 		<div
 			class="bg-gradient-to-r from-yellow-900 to-yellow-800/90 rounded-md w-full h-3 sm:h-4 absolute rotate-12"
-		/>
+		></div>
 	</div>
 </div>
 

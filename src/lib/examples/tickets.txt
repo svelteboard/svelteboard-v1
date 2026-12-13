@@ -1,0 +1,20 @@
+<script>
+	let seats = $state(2);
+	let total = $derived(seats * 24);
+</script>
+
+<main class="mx-auto max-w-sm p-6">
+	<p class="text-green-800">Saturday, 7:30 pm</p>
+	<h2 class="text-2xl font-semibold">Jazz in the garden</h2>
+
+	<label class="my-8 block">
+		Tickets · {seats}
+		<input type="range" min="1" max="8"
+			bind:value={seats}
+			class="block w-full accent-green-800" />
+	</label>
+
+	<p class="border-t border-black/10 pt-4" aria-live="polite">
+		{seats} × $24 = <strong>${total}</strong>
+	</p>
+</main>

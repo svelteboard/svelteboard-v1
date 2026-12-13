@@ -1,15 +1,10 @@
-const defaultTheme = require('tailwindcss/defaultTheme');
-
 module.exports = {
 	content: ['./src/**/*.{html,js,svelte,ts}'],
 
 	theme: {
 		extend: {
 			fontFamily: {
-				sans: ['Figtree', ...defaultTheme.fontFamily.sans]
-			},
-			screens: {
-				standalone: { raw: '(display-mode: standalone)' }
+				sans: ['Figtree Variable', 'system-ui', 'sans-serif']
 			},
 			boxShadow: {
 				xs: '0 1px 2px 0 rgb(0 0 0 / 0.025)'

@@ -1,52 +1,59 @@
 <script>
-	import Repl from '$lib/repl/index.svelte';
+	import Lesson from '#lib/Lesson.svelte';
+	const source = `<script>
+	let quantity = $state(1);
+	let pending = $state(false);
+	let message = $state('');
 
-	let components = [
-		{
-			name: 'App',
-			type: 'svelte',
-			source: `<script>
-	import {loadStripe} from '@stripe\/stripe-js';
-
-	let stripe;
-	
-	async function initializeStripe() {
-		\/\/ Stripe.js will not be loaded until \`loadStripe\` is called
-		stripe = await loadStripe('pk_test_TYooMQauvdEDq54NiTphI7jx');
+	// Replace this local demo with a POST to your server.
+	async function createSession(quantity) {
+		await new Promise(resolve => setTimeout(resolve, 400));
+		if (quantity > 4) throw new Error('Only four tickets left.');
+		return { url: '#demo' };
 	}
-	
-	async function checkout(){
-	if (!stripe) {
-		await initializeStripe();
-	}
-			\/\/ Call your backend to create the Checkout Session
-	const response = await fetch('\/create-checkout-session', { method: 'POST' });
-	const session = await response.json();
 
-	\/\/ When the customer clicks on the button, redirect them to Checkout.
-	const result = await stripe.redirectToCheckout({
-		sessionId: session.id,
-	});
-
-	if (result.error) {
-		\/\/ If \`redirectToCheckout\` fails due to a browser or network
-		\/\/ error, display the localized error message to your customer
-		\/\/ using \`result.error.message\`.
-	}
+	async function checkout() {
+		pending = true;
+		message = '';
+		try {
+			const session = await createSession(quantity);
+			// In your app, use window.location.assign(session.url).
+			message = 'Ready to redirect to ' + session.url;
+		} catch (error) {
+			message = error.message;
+		} finally {
+			pending = false;
+		}
 	}
 <\/script>
 
-`
-		}
-	];
+<main class="grid gap-4 p-6">
+	<label>Tickets · {quantity}
+		<input type="range" min="1" max="5" disabled={pending}
+			bind:value={quantity} />
+	</label>
+	<button type="button" disabled={pending} onclick={checkout}
+		class="rounded bg-green-800 p-2 text-white">
+		{pending ? 'Preparing…' : 'Try checkout'}
+	</button>
+	<p role="status">{message}</p>
+</main>`;
 </script>
 
-<div class="max-w-7xl m-auto px-2 pt-8 md:pt-32 pb-16">
-	<div class="flex">
-		<h2 class="grow text-3xl tracking-tight font-extrabold text-slate-900 sm:text-4xl">Stripe</h2>
-	</div>
-</div>
-
-<div class="max-w-full m-auto h-[700px] border shadow-xl rounded-lg overflow-clip">
-	<Repl bind:components />
-</div>
+<Lesson title="Handle a Stripe Checkout redirect in Svelte" {source}>
+	<p>
+		This local simulation makes no payment requests. Try five tickets to see the error state, then
+		lower the quantity and retry.
+	</p>
+	<p>
+		In an app, validate the quantity and look up the price on your server. <a
+			href="https://docs.stripe.com/api/checkout/sessions/create"
+		>
+			Create a Checkout Session
+		</a>
+		there, return its URL and navigate with <code>window.location.assign(session.url)</code>. Keep
+		API keys on the server and
+		<a href="https://docs.stripe.com/checkout/fulfillment">confirm payment with webhooks</a>.
+	</p>
+	<p><a href="/blog/stripe/checkout">Build the server request in the Checkout Playground</a></p>
+</Lesson>

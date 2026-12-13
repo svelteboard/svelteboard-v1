@@ -1,0 +1,3 @@
+/tutorials /blog 301
+/tutorials/* /blog/:splat 301
+/home / 301

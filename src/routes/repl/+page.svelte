@@ -1,5 +1,5 @@
 <script>
-	import Repl from '$lib/repl/index.svelte';
+	import Repl from '#lib/repl/index.svelte';
 	let components = [
 		{
 			id: 0,
@@ -21,8 +21,11 @@
 </script>
 
 <svelte:head>
-	<title>Repl | Svelteboard</title>
-	<meta name="description" content="Svelte 5 Repl. Try out Svelte code in the browser." />
+	<title>Svelte 5 REPL | Svelteboard</title>
+	<meta
+		name="description"
+		content="Compile and preview Svelte components in a browser worker. Edit multiple files, inspect JavaScript and copy your code."
+	/>
 	<meta
 		name="keywords"
 		content="svelte, svelteboard, svelte tutorials, svelte resources, svelte tools, svelte repl"
@@ -31,4 +34,5 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </svelte:head>
 
-<Repl {components} />
+<h1 class="sr-only">Svelte 5 REPL</h1>
+<div class="h-[calc(100dvh-4rem)] min-h-96"><Repl {components} /></div>

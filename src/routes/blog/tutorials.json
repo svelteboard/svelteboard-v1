@@ -1,8 +1,8 @@
 [
 	{
 		"tag": "REPL",
-		"title": "REPL Scratchpad",
-		"preview": "Start with a small Svelte 5 example, edit it live, and inspect the compiled output.",
+		"title": "REPL scratchpad",
+		"preview": "Edit multiple Svelte files and export the project as JSON.",
 		"url": "/blog/repl",
 		"group": "Start here",
 		"level": "Beginner",
@@ -10,8 +10,8 @@
 	},
 	{
 		"tag": "Component",
-		"title": "Simple Table",
-		"preview": "Build a small Svelte table from structured data.",
+		"title": "Editable quantities in Svelte 5",
+		"preview": "Bind inputs to rows and calculate a running total with $derived.",
 		"url": "/blog/simple-table",
 		"group": "Start here",
 		"level": "Beginner",
@@ -28,8 +28,8 @@
 	},
 	{
 		"tag": "API",
-		"title": "Stripe REPL Demo",
-		"preview": "Explore the basic Stripe checkout flow inside the Svelteboard REPL.",
+		"title": "Stripe Checkout redirects in Svelte",
+		"preview": "Try the pending, error and retry states of a simulated checkout.",
 		"url": "/blog/stripe",
 		"group": "Build with APIs",
 		"level": "Intermediate",
@@ -38,7 +38,7 @@
 	{
 		"tag": "Tool",
 		"title": "Stripe Checkout Playground",
-		"preview": "Stripe playground to test the Stripe Checkout API.",
+		"preview": "Build and compare server requests for hosted Stripe Checkout.",
 		"url": "/blog/stripe/checkout",
 		"group": "Build with APIs",
 		"level": "Intermediate",
@@ -46,8 +46,8 @@
 	},
 	{
 		"tag": "Hugging Face",
-		"title": "Hugging Face Inference API in Svelte",
-		"preview": "Call hosted machine learning models from a Svelte interface.",
+		"title": "Hugging Face chat responses",
+		"preview": "Use a sample response to test the loading, success and failure states of an await block.",
 		"url": "/blog/huggingface",
 		"group": "Build with APIs",
 		"level": "Intermediate",
@@ -55,8 +55,8 @@
 	},
 	{
 		"tag": "Hugging Face",
-		"title": "Text to Speech with Hugging Face",
-		"preview": "Generate speech from text with the Hugging Face Inference API.",
+		"title": "Text-to-speech audio in Svelte",
+		"preview": "Try a browser voice and learn to play audio blobs from a server.",
 		"url": "/blog/huggingface/text-to-speech",
 		"group": "Build with APIs",
 		"level": "Intermediate",
@@ -74,7 +74,7 @@
 	{
 		"tag": "Tool",
 		"title": "HTML to Image",
-		"preview": "Generate social images from editable HTML and Tailwind styles.",
+		"preview": "Edit an HTML card and export a 1200 × 630 PNG for link previews.",
 		"url": "/blog/html-to-image",
 		"group": "Generate and share media",
 		"level": "Intermediate",

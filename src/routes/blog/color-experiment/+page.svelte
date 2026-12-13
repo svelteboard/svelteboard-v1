@@ -27,23 +27,23 @@
 		if (mouseDownX) {
 			let screenRight = screen.getBoundingClientRect().right;
 			let x = e.clientX;
-			width = x - screenRight + w - 11;
+			width = String(x - screenRight + w - 11);
 			if (w < 500) {
 				phone = true;
 			} else {
 				phone = false;
 			}
 			if (w < 278) {
-				width = 278;
+				width = '278';
 			}
 			width = Math.round(w).toString();
 		}
 		if (mouseDownY) {
 			let screenBottom = screen.getBoundingClientRect().bottom;
 			let y = e.clientY;
-			height = y - screenBottom + h + 30;
+			height = String(y - screenBottom + h + 30);
 			if (h < 220) {
-				height = 221;
+				height = '221';
 			}
 			height = Math.round(h).toString();
 		}
@@ -56,8 +56,8 @@
 		if (!range) return;
 		range.selectNodeContents(el);
 		var sel = window.getSelection();
-		sel.removeAllRanges();
-		sel.addRange(range);
+		sel?.removeAllRanges();
+		sel?.addRange(range);
 	}
 	let desktopUrl = $state();
 	let mobileUrl = $state();
@@ -66,47 +66,35 @@
 	let opacity = $state(100);
 	let mixBlend = $state('multiply');
 	function handle_blur() {
-		url = url.replace('https://', '');
+		url = url.trim().replace(/^https?:\/\//, '');
 		active_url = url;
 	}
 	function handle_keydown(e) {
 		if (e.key == 'Enter') {
 			e.preventDefault();
 			e.stopPropagation();
-			active_url = url;
+			handle_blur();
 		}
 	}
 </script>
 
 <svelte:window onmouseup={handleMouseup} onmousemove={handleMousemove} />
 
-<svelte:head>
-	<title>Color Experiment</title>
-	<meta property="og:title" content="Color Experiment" />
-	<meta property="og:site_name" content="Svelte Board" />
-	<meta property="og:url" content="https://svelteboard.com/blog/color-experiment" />
-	<meta property="og:description" content="Using Mix Blend to Fine Tune Your Color Pallet" />
-	<meta property="og:type" content="article" />
-	<meta
-		property="og:image"
-		content="https://svelteboard.com/content/colorExperimentMixBlendMode.png"
-	/>
-	<meta name="twitter:card" content="summary_large_image" />
-	<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-</svelte:head>
-
 <div class="mx-auto max-w-3xl pt-16 pb-4 px-4">
 	<h1 class="text-4xl font-semibold tracking-tight">Color Experiment</h1>
 	<p class="text-xl text-slate-600 mt-2">
-		This is a color experiement inspired by <a
+		Adjust the overlay and blend mode to try a palette on an existing site. Some sites block
+		embedding. Inspired by <a
 			href="https://twitter.com/steveschoger"
 			target="_blank"
-			class="text-blue-600">Steve Schoger</a
-		>.
+			class="text-blue-600"
+		>
+			Steve Schoger
+		</a>.
 	</p>
 </div>
 
-<div class="max-w-xl m-auto">
+<div class="w-full max-w-xl mx-auto px-4">
 	<div class="">
 		<div
 			class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 space-x-4 justify-items-center"
@@ -119,7 +107,7 @@
 						? 'bg-blue-600'
 						: 'bg-slate-200'} relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
 					role="switch"
-					aria-checked="false"
+					aria-checked={toggleMask}
 				>
 					<span class="sr-only">Toggle Overlay</span>
 					<span
@@ -127,20 +115,34 @@
 						class="{toggleMask
 							? 'translate-x-5'
 							: 'translate-x-0'} pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200"
-					/>
+					></span>
 				</button>
 				<span class="ml-3">
 					<span class="text-sm font-medium text-slate-900">Toggle Overlay</span>
 				</span>
 			</div>
 			<div class="flex items-center">
-				<input class="h-10 w-10 border" bind:value={color} type="color" />
+				<input
+					class="h-10 w-10 border"
+					bind:value={color}
+					aria-label="Overlay color"
+					name="color"
+					type="color"
+				/>
 				<span class="ml-3">
 					<span class="text-sm font-medium text-slate-900">Overlay Color</span>
 				</span>
 			</div>
 			<div class="flex items-center md:col-span-2 lg:col-span-1">
-				<input class="h-10 w-16 border" bind:value={opacity} type="number" />
+				<input
+					class="h-10 w-16 border"
+					bind:value={opacity}
+					aria-label="Opacity"
+					name="opacity"
+					min="0"
+					max="100"
+					type="number"
+				/>
 				<span class="ml-3">
 					<span class="text-sm font-medium text-slate-900">Opacity (%)</span>
 				</span>
@@ -153,7 +155,8 @@
 			<span class="block text-sm font-medium leading-6 text-slate-900">Mix Blend</span>
 			<select
 				bind:value={mixBlend}
-				name="Mix Blend"
+				name="mix"
+				aria-label="Mix blend mode"
 				class="max-w-lg block focus:ring-blue-500 focus:border-blue-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-slate-300 rounded-md mt-2"
 			>
 				<option>multiply</option>
@@ -175,22 +178,23 @@
 					onblur={handle_blur}
 					bind:value={url}
 					class="block w-full rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6"
+					name="url"
+					id="URL"
 					placeholder="tailwindcss.com"
 				/>
 			</div>
 		</div>
 	</div>
 </div>
-<div class="min-h-screen min-w-full">
+<div class="min-h-dvh w-full overflow-x-auto">
 	<div
 		class="z-10 relative mt-6 -mb-6 text-center text-xs leading pt-3 text-slate-900 dark:text-slate-400"
 	>
-		<span contenteditable="true" bind:innerHTML={width} class="outline-none">Width</span> ×
-		<span contenteditable="true" bind:innerHTML={height} class="outline-none">Height</span>
-		<span
-			>(<span contenteditable="true" bind:innerHTML={scale} class="outline-none">Scale</span
-			>%)</span
-		>
+		<span contenteditable="true" bind:textContent={width} class="outline-none">Width</span> ×
+		<span contenteditable="true" bind:textContent={height} class="outline-none">Height</span>
+		<span>
+			(<span contenteditable="true" bind:textContent={scale} class="outline-none">Scale</span>%)
+		</span>
 	</div>
 
 	<div
@@ -212,71 +216,75 @@
 						style="grid-template-columns: 7.125rem 1fr 7.125rem;"
 					>
 						<div class="flex items-center">
-							<div class="w-2.5 h-2.5 rounded-full bg-[#EC6A5F]" />
-							<div class="ml-1.5 w-2.5 h-2.5 rounded-full bg-[#F4BF50]" />
-							<div class="ml-1.5 w-2.5 h-2.5 rounded-full bg-[#61C454]" />
+							<div class="w-2.5 h-2.5 rounded-full bg-[#EC6A5F]"></div>
+							<div class="ml-1.5 w-2.5 h-2.5 rounded-full bg-[#F4BF50]"></div>
+							<div class="ml-1.5 w-2.5 h-2.5 rounded-full bg-[#61C454]"></div>
 							<svg
 								width="24"
 								height="24"
 								fill="none"
 								class="ml-4 flex-none text-slate-400 dark:text-slate-500"
-								><path
+							>
+								<path
 									d="m15 7-5 5 5 5"
 									stroke="currentColor"
 									stroke-width="2"
 									stroke-linecap="round"
 									stroke-linejoin="round"
-								/></svg
-							><svg
+								/>
+							</svg><svg
 								width="24"
 								height="24"
 								fill="none"
 								class="ml-2 flex-none text-slate-400 dark:text-slate-500"
-								><path
+							>
+								<path
 									d="m10 7 5 5-5 5"
 									stroke="currentColor"
 									stroke-width="2"
 									stroke-linecap="round"
 									stroke-linejoin="round"
-								/></svg
-							>
+								/>
+							</svg>
 						</div>
 						<div>
-							<!-- svelte-ignore a11y-no-static-element-interactions -->
-							<!-- svelte-ignore a11y-click-events-have-key-events -->
 							<div
-								onclick={() => selectURL(desktopUrl)}
 								class="bg-slate-100 rounded-md font-medium text-xs leading-6 py-1 flex items-center justify-center ring-1 ring-inset ring-slate-900/5 mx-auto w-5/5 dark:bg-slate-800 dark:text-slate-500"
 							>
 								<svg
 									viewBox="0 0 20 20"
 									fill="currentColor"
 									class="text-slate-300 w-3.5 h-3.5 mr-1.5 dark:text-slate-500"
-									><path
+								>
+									<path
 										fill-rule="evenodd"
 										d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
 										clip-rule="evenodd"
-									/></svg
-								>
+									/>
+								</svg>
 								<span
 									contenteditable="true"
 									bind:this={desktopUrl}
 									class="outline-none"
 									onkeydown={handle_keydown}
 									onblur={handle_blur}
-									bind:innerHTML={url}
-								/>
+									role="textbox"
+									aria-label="Preview URL"
+									tabindex="0"
+									onfocus={(e) => selectURL(e.currentTarget)}
+									bind:textContent={url}
+								></span>
 							</div>
 						</div>
 						<div class="flex">
-							<svg width="24" height="24" fill="none" class="text-slate-400 dark:text-slate-500"
-								><path
+							<svg width="24" height="24" fill="none" class="text-slate-400 dark:text-slate-500">
+								<path
 									d="M12.5 6a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM12.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM18.5 6a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM18.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM6.5 6a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM6.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM12.5 18a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM18.5 18a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM6.5 18a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"
 									stroke="currentColor"
 									stroke-linecap="round"
 									stroke-linejoin="round"
-								/></svg
-							>
+								/>
+							</svg>
 						</div>
 					</div>
 				{/if}
@@ -343,46 +351,48 @@ c-52 33 -88 86 -102 147 -14 62 -14 1898 0 1960 18 80 85 155 155 173 10 2
 					class="w-full h-full absolute pb-[50px] bg-transparent {mouseDownX
 						? 'z-50'
 						: 'z-0'} {mouseDownY ? 'z-50' : ''}"
-				/>
+				></div>
 				<div
 					style="background-color:{color}; opacity:{opacity /
 						100}; mix-blend-mode:{mixBlend}; margin-top:{phone ? '41px' : '52px'}"
 					class="absolute inset-0 z-10 {toggleMask ? '' : 'hidden'}"
-				/>
+				></div>
 				<iframe
 					src="https://{active_url}"
 					bind:this={iframe}
 					class="w-full h-full absolute pb-[50px]"
 					title="Simulator"
-				/>
+				></iframe>
 			</div>
 			{#if phone}
 				<div
 					class="absolute bottom-0 w-full pt-2 px-8 bg-slate-50/80 backdrop-blur-md rounded-br-[44px] rounded-bl-[44px] z-20"
 				>
-					<!-- svelte-ignore a11y-no-static-element-interactions -->
-					<!-- svelte-ignore a11y-click-events-have-key-events -->
 					<div
-						onclick={() => selectURL(mobileUrl)}
 						class="bg-slate-100 rounded-md font-medium text-xs leading-6 py-1 flex items-center justify-center ring-1 ring-inset ring-slate-900/5 mx-auto w-5/5 dark:bg-slate-800 dark:text-slate-500"
 					>
 						<svg
 							viewBox="0 0 20 20"
 							fill="currentColor"
 							class="text-slate-300 w-3.5 h-3.5 mr-1.5 dark:text-slate-500"
-							><path
+						>
+							<path
 								fill-rule="evenodd"
 								d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
 								clip-rule="evenodd"
-							/></svg
-						><span
+							/>
+						</svg><span
 							bind:this={mobileUrl}
 							contenteditable="true"
 							class="outline-none"
 							onkeydown={handle_keydown}
 							onblur={handle_blur}
-							bind:innerHTML={url}
-						/>
+							role="textbox"
+							aria-label="Preview URL"
+							tabindex="0"
+							onfocus={(e) => selectURL(e.currentTarget)}
+							bind:textContent={url}
+						></span>
 					</div>
 					<div class="grid grid-cols-5 place-items-center px-4 py-2 text-center">
 						<svg
@@ -390,26 +400,28 @@ c-52 33 -88 86 -102 147 -14 62 -14 1898 0 1960 18 80 85 155 155 173 10 2
 							height="24"
 							fill="none"
 							class="flex-none text-blue-400 dark:text-slate-500 m-auto"
-							><path
+						>
+							<path
 								d="m15 7-5 5 5 5"
 								stroke="currentColor"
 								stroke-width="2"
 								stroke-linecap="round"
 								stroke-linejoin="round"
-							/></svg
-						><svg
+							/>
+						</svg><svg
 							width="24"
 							height="24"
 							fill="none"
 							class="flex-none text-blue-400 dark:text-slate-500"
-							><path
+						>
+							<path
 								d="m10 7 5 5-5 5"
 								stroke="currentColor"
 								stroke-width="2"
 								stroke-linecap="round"
 								stroke-linejoin="round"
-							/></svg
-						>
+							/>
+						</svg>
 						<svg
 							width="24"
 							height="24"
@@ -458,35 +470,43 @@ c-52 33 -88 86 -102 147 -14 62 -14 1898 0 1960 18 80 85 155 155 173 10 2
 		<div
 			class="z-10 p-2 demo-sm:flex items-center pointer-events-auto cursor-ew-resize justify-self-start grid content-center"
 			style="user-select: none; touch-action: pan-y; max-width:22px;"
+			role="slider"
+			aria-label="Preview width"
+			tabindex="0"
+			aria-valuenow={w}
+			aria-valuemin="1"
+			aria-valuemax="3000"
+			onkeydown={(event) => {
+				if (event.key.startsWith('Arrow')) {
+					event.preventDefault();
+					width = String(Math.min(3000, Math.max(1, w + (event.key === 'ArrowRight' ? 10 : -10))));
+				}
+			}}
 			onmousedown={handleMousedownX}
 		>
-			<div class="w-1.5 h-8 bg-slate-500/60 rounded-full cursor-ew-resize absolute" />
+			<div class="w-1.5 h-8 bg-slate-500/60 rounded-full cursor-ew-resize absolute"></div>
 		</div>
 	</div>
 	<div class="flex m-auto" style="width:{w + 22}px;" bind:this={screen} id="screen">
 		<div
 			class="min-w-full z-10 p-2 flex items-center pointer-events-auto cursor-ns-resize justify-self-start grid content-center"
 			style="user-select: none; touch-action: pan-x; max-width:22px;"
+			role="slider"
+			aria-label="Preview height"
+			tabindex="0"
+			aria-valuenow={h}
+			aria-valuemin="1"
+			aria-valuemax="3000"
+			onkeydown={(event) => {
+				if (event.key.startsWith('Arrow')) {
+					event.preventDefault();
+					height = String(Math.min(3000, Math.max(1, h + (event.key === 'ArrowDown' ? 10 : -10))));
+				}
+			}}
 			onmousedown={handleMousedownY}
 		>
-			<div class="w-8 h-1.5 bg-slate-500/60 rounded-full cursor-ns-resize m-auto z-50" />
+			<div class="w-8 h-1.5 bg-slate-500/60 rounded-full cursor-ns-resize m-auto z-50"></div>
 		</div>
-	</div>
-</div>
-
-<div class="px-8">
-	<div class="m-auto max-w-lg pb-16">
-		<blockquote class="twitter-tweet">
-			<p lang="en" dir="ltr">
-				💡 An experiment you can try on your next web/app project to get a more interesting color
-				palette is color grading your design.<br /><br />🧵
-				<a href="https://t.co/CtGSMwbMtb">pic.twitter.com/CtGSMwbMtb</a>
-			</p>
-			&mdash; Steve Schoger (@steveschoger)<a
-				href="https://twitter.com/steveschoger/status/1502318105124646924?ref_src=twsrc%5Etfw"
-				>March 11, 2022</a
-			>
-		</blockquote>
 	</div>
 </div>
 
@@ -494,15 +514,11 @@ c-52 33 -88 86 -102 147 -14 62 -14 1898 0 1960 18 80 85 155 155 173 10 2
 	<h3>More Reading</h3>
 	<ul>
 		<li>
-			<a href="https://twitter.com/steveschoger/status/1502318105124646924" target="_blank"
-				>Steve's tweet</a
-			>
+			<a href="https://twitter.com/steveschoger/status/1502318105124646924" target="_blank">
+				Steve's tweet
+			</a>
 		</li>
-		<li>
-			<a href="https://medium.com/@JustinMezzell/how-i-work-with-color-8439c98ae5ed" target="_blank"
-				>How I Work with Color by Justin Mezzell</a
-			>
-		</li>
+
 		<li>
 			<a href="https://www.youtube.com/watch?v=eSzNNYk7nVU" target="_blank">
 				Rebuilding iOS 15 with Tailwind CSS

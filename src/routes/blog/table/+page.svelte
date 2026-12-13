@@ -1,6 +1,6 @@
 <script>
 	import tutorials from '../tutorials.json';
-	let table = tutorials;
+	let table = tutorials.map(({ title, tag, preview, url }) => ({ title, tag, preview, url }));
 	let newRow = {
 		tag: '',
 		title: '',
@@ -9,12 +9,14 @@
 	};
 </script>
 
-<div class="max-w-7xl m-auto mt-16">
+<div class="w-full max-w-7xl overflow-auto mx-auto py-10 px-4">
 	<div class="flex">
-		<h2 class="grow text-3xl tracking-tight font-extrabold text-slate-900 sm:text-4xl">
-			Table View
-		</h2>
+		<h1 class="grow text-3xl tracking-tight font-extrabold text-slate-900 sm:text-4xl">
+			Editable table data
+		</h1>
 		<button
+			type="button"
+			aria-label="Copy JSON"
 			class="relative hover:bg-slate-100 rounded-lg"
 			on:click={() => navigator.clipboard.writeText(JSON.stringify(table))}
 		>
@@ -37,18 +39,18 @@
 	<table class="min-w-full divide-y divide-slate-200">
 		<thead>
 			<tr>
-				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
-					>Title</th
-				>
-				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
-					>Preview</th
-				>
-				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
-					>Tag</th
-				>
-				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
-					>URL</th
-				>
+				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+					Title
+				</th>
+				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+					Preview
+				</th>
+				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+					Tag
+				</th>
+				<th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+					URL
+				</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -57,31 +59,41 @@
 					<td
 						class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900"
 						contenteditable="true"
-						bind:innerHTML={title}>{title}</td
+						bind:textContent={title}
 					>
+						{title}
+					</td>
 					<td
 						class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900"
 						contenteditable="true"
-						bind:innerHTML={preview}>{preview}</td
+						bind:textContent={preview}
 					>
+						{preview}
+					</td>
 					<td
 						class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900"
 						contenteditable="true"
-						bind:innerHTML={tag}>{tag}</td
+						bind:textContent={tag}
 					>
+						{tag}
+					</td>
 					<td
 						class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900"
 						contenteditable="true"
-						bind:innerHTML={url}>{url}</td
+						bind:textContent={url}
 					>
+						{url}
+					</td>
 				</tr>
 			{/each}
 		</tbody>
 	</table>
 	<button
+		type="button"
+		aria-label="Add row"
 		class="relative hover:bg-slate-100 rounded-lg float-right"
 		on:click={() => {
-			table.push(newRow);
+			table.push({ ...newRow });
 			table = table;
 		}}
 	>

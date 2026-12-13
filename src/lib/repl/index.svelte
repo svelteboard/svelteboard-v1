@@ -1,152 +1,178 @@
-<script>
-	import Input from './Input.svelte';
+<script lang="ts">
+	import { onMount, untrack } from 'svelte';
+	import Tabs from './Tabs.svelte';
+	import CodeMirror from './CodeMirror.svelte';
 	import Output from './Output.svelte';
-	import { CreateRepl } from './CreateRepl.svelte.js';
 
-	// export let embed = false;
-	let resize_bar;
-
-	let input_w = $state(50);
-	let output_w = $derived(100 - input_w);
-	let resize = $state(false);
-	let input_output_toggle = $state(true);
-	let innerWidth = $state(0);
+	type File = { name: string; type: string; source: string };
 	let {
-		components = [
-			{
-				id: 0,
-				name: `App`,
-				type: 'svelte',
-				source: 'hello world'
+		components = [{ name: 'App', type: 'svelte', source: '<h1>Hello!</h1>' }],
+		onchange
+	}: { components?: File[]; onchange?: (files: File[]) => void } = $props();
+	const initial = untrack(() =>
+		components.map(({ name, type, source }) => ({ name, type, source }))
+	);
+	let files = $state(initial.map((file) => ({ ...file })));
+	let current = $state(0);
+	let serial = 0;
+	let revision = $state(0);
+	let preview = $state(false);
+	let split = $state(50);
+	let workshop: HTMLDivElement;
+	let error = $state('');
+	let busy = $state(true);
+	let output = $state.raw<{ jobId: number; code: string; tiptap: boolean; tailwind: boolean }>();
+	let worker: Worker | undefined;
+	let jobId = 0;
+	let timer: ReturnType<typeof setTimeout>;
+	let timeout: ReturnType<typeof setTimeout>;
+
+	function stop() {
+		clearTimeout(timer);
+		clearTimeout(timeout);
+		worker?.terminate();
+		worker = undefined;
+	}
+	function fail() {
+		stop();
+		error = 'The compiler worker stopped. Retry to restart it without losing your code.';
+		busy = false;
+	}
+	function compile(delay = 150) {
+		clearTimeout(timer);
+		clearTimeout(timeout);
+		const id = ++jobId;
+		busy = true;
+		error = '';
+		timer = setTimeout(() => {
+			try {
+				if (!worker) {
+					worker = new Worker(new URL('./worker.js', import.meta.url), {
+						type: 'module',
+						name: 'Svelte compiler'
+					});
+					worker.onerror = (event) => {
+						event.preventDefault();
+						fail();
+					};
+					worker.onmessageerror = fail;
+					worker.onmessage = ({ data }) => {
+						if (data.jobId !== jobId) return;
+						clearTimeout(timeout);
+						busy = false;
+						if (data.error) error = data.error;
+						else
+							output = {
+								...data,
+								tailwind: files.some((file) => /\bclass\s*[:=]/.test(file.source))
+							};
+					};
+				}
+				worker.postMessage({ components: $state.snapshot(files), jobId: id });
+				timeout = setTimeout(fail, 20000);
+			} catch {
+				fail();
 			}
-		]
-	} = $props();
-	let Repl = new CreateRepl(components);
-
-	function handle_pointerdown(e) {
-		resize = true;
-		resize_bar.setPointerCapture(e.pointerId);
-
-		resize_bar.addEventListener('pointermove', (e) => {
-			if (!resize) return;
-			input_w = (e.clientX / window.innerWidth) * 100;
-		});
-		resize_bar.addEventListener(
-			'pointerup',
-			() => {
-				resize = false;
-				resize_bar.releasePointerCapture(e.pointerId);
-			},
-			{ once: true }
-		);
+		}, delay);
+	}
+	onMount(() => {
+		compile(0);
+		return stop;
+	});
+	function changed() {
+		onchange?.($state.snapshot(files));
+		compile();
+	}
+	function add() {
+		let name;
+		do {
+			name = 'Component' + ++serial;
+		} while (files.some((file) => file.name === name));
+		files.push({ name, type: 'svelte', source: '<p>' + name + '</p>' });
+		current = files.length - 1;
+		changed();
+	}
+	function remove() {
+		if (!current) return;
+		files.splice(current, 1);
+		current = 0;
+		changed();
+	}
+	function reset() {
+		if (!confirm('Discard edits and restore the original files?')) return;
+		files = initial.map((file) => ({ ...file }));
+		current = 0;
+		revision++;
+		changed();
 	}
 </script>
 
-<svelte:head>
-	<meta
-		name="viewport"
-		content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-	/>
-</svelte:head>
-<svelte:window bind:innerWidth />
-
-<div class="w-full relative shadow-sm grow flex flex-col not-prose h-full">
-	<div class="overflow-scroll grow flex flex-col">
-		<div class="inline-flex w-full grow">
-			<div
-				style="width:{input_w}%;"
-				class="max-h-screen overflow-scroll pb-[40px] sm:pb-0 {input_output_toggle
-					? 'toggle-full'
-					: 'hide'}"
-			>
-				<Input {Repl} />
-			</div>
-			<div
-				bind:this={resize_bar}
-				onpointerdown={handle_pointerdown}
-				class="bg-slate-700 h-full w-1 cursor-col-resize absolute hidden sm:block"
-				style="left:{input_w}%; margin-left:-4px;"
-			/>
-			<div style="width:{output_w}%" class={input_output_toggle ? 'hide' : 'toggle-full'}>
-				<Output on_update_output={Repl.on_update_output} />
-			</div>
-		</div>
+<div bind:this={workshop} class="not-prose flex h-full min-h-0 flex-col bg-white">
+	<div class="flex justify-center gap-4 border-b border-black/10 py-1 md:hidden">
+		<button type="button" aria-pressed={!preview} onclick={() => (preview = false)}>Editor</button>
+		<button type="button" aria-pressed={preview} onclick={() => (preview = true)}>Preview</button>
 	</div>
-	<div class="border-t backdrop-blur-sm bottom-0 absolute w-full sm:hidden p-2">
-		<div class="m-auto flex max-w-xs">
-			Input
-			<button
-				ondoubleclick={(e) => {
-					e.preventDefault();
-					input_output_toggle = !input_output_toggle;
-				}}
-				onclick={(e) => {
-					e.preventDefault();
-					input_output_toggle = !input_output_toggle;
-				}}
-				type="button"
-				class="{input_output_toggle ? 'bg-slate-200' : 'bg-blue-400'} 
-          m-auto relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-				role="switch"
-				aria-checked="false"
-			>
-				<span class="sr-only">Use setting</span>
-				<span
-					aria-hidden="true"
-					class="{input_output_toggle
-						? 'translate-x-0'
-						: 'translate-x-5'} pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200"
+	<div class="flex min-h-0 grow" style:--split={split + '%'}>
+		<div
+			class="flex min-w-0 w-full flex-col bg-gray-950 md:w-(--split) {preview
+				? 'max-md:hidden'
+				: ''}"
+		>
+			<Tabs {files} bind:current {add} {remove} {reset} />
+			{#key revision + ':' + files[current].name}
+				<CodeMirror
+					file={files[current]}
+					update={(source: string) => {
+						files[current].source = source;
+						changed();
+					}}
 				/>
-			</button>
-			Output
+			{/key}
+		</div>
+		<input
+			name="split"
+			type="range"
+			aria-label="Editor width"
+			min="25"
+			max="75"
+			bind:value={split}
+			class="w-2 shrink-0 cursor-col-resize touch-none appearance-none bg-slate-700 hover:bg-forest-600 max-md:hidden"
+			onpointerdown={(event) => {
+				event.preventDefault();
+				event.currentTarget.setPointerCapture(event.pointerId);
+			}}
+			onpointermove={(event) => {
+				if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+				const { left, width } = workshop.getBoundingClientRect();
+				split = Math.round(Math.min(75, Math.max(25, (100 * (event.clientX - left)) / width)));
+			}}
+		/>
+		<div class="min-w-0 flex-1 {preview ? '' : 'max-md:hidden'}">
+			<Output {output} {busy} {error} retry={() => compile(0)} />
 		</div>
 	</div>
+	{#if error && !preview}<button
+			type="button"
+			class="bg-red-50 p-2 text-red-800 md:hidden"
+			onclick={() => (preview = true)}
+		>
+			View compiler error
+		</button>{/if}
 </div>
 
 <style>
-	:root {
-		--input-width: 50%;
-		--output-width: 50%;
+	input::-webkit-slider-thumb {
+		appearance: none;
 	}
-
-	@media (max-width: 639px) {
-		.toggle-visible {
-			display: block;
-		}
-
-		.input-section,
-		.output-section {
-			width: 100%;
-		}
-
-		.resize-bar {
-			display: none;
-		}
-		.toggle-full {
-			width: 100% !important;
-		}
-		.hide {
-			display: none;
-		}
+	input::-moz-range-thumb {
+		opacity: 0;
 	}
-
-	@media (min-width: 640px) {
-		.input-section {
-			width: var(--input-width);
-		}
-
-		.output-section {
-			width: var(--output-width);
-		}
-
-		.toggle-visible {
-			display: none;
-		}
+	button {
+		padding: 0.4rem 0.75rem;
 	}
-
-	.resize-bar {
-		cursor: col-resize;
-		width: 5px; /* Adjust the width of the resize bar here */
-		background-color: #333; /* Resize bar color */
+	button[aria-pressed='true'] {
+		color: #073517;
+		background: #deede3;
+		border-radius: 0.4rem;
 	}
 </style>

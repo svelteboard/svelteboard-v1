@@ -1,7 +1,7 @@
 <!-- Content.svelte -->
 <script>
-	import Repl from '$lib/repl/index.svelte';
-	import Table from '$lib/table/index.svelte';
+	import Repl from '#lib/repl/index.svelte';
+	import Table from '#lib/table/index.svelte';
 
 	export let content = [];
 

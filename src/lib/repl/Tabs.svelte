@@ -1,91 +1,58 @@
-<script>
-	let { Repl } = $props();
-	let current = $state(0);
-	let tabs = $state([]);
-	$effect(() => get_tabs());
-	function get_tabs() {
-		tabs = Repl.get_tabs();
+<script lang="ts">
+	let {
+		files,
+		current = $bindable(),
+		add,
+		remove,
+		reset
+	}: {
+		files: { name: string; type: string; source: string }[];
+		current: number;
+		add: () => void;
+		remove: () => void;
+		reset: () => void;
+	} = $props();
+	let copied = $state('');
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(files[current].source);
+			copied = 'Copied';
+		} catch {
+			copied = 'Copy failed';
+		}
+		setTimeout(() => (copied = ''), 1800);
 	}
-	function new_tab() {
-		Repl.new_tab();
-		get_tabs();
-		current = tabs[tabs.length - 1].id;
-	}
-	function select_tab(id) {
-		Repl.select_tab(id);
-		current = id;
-	}
-	//select
-	//new
-	//remove
-	//update tabs callback
 </script>
 
-<div class="flex sticky top-0 z-10">
-	<ul
-		ondblclick={new_tab}
-		class="not-prose p-1 shadow-sm overflow-scroll z-30 min-h-[50px] top-0 sticky order-last flex w-full gap-x-8 text-sm font-semibold leading-6 sm:order-none sm:w-auto sm:leading-7 bg-slate-950 grow"
-	>
-		{#each tabs as { name, type, id }}
-			<!-- svelte-ignore a11y-click-events-have-key-events -->
-			<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-			<li
-				class:active={id === current}
-				class="cursor-pointer p-3 border-l border-slate-700 text-slate-400 shadow-inner"
-				onclick={() => select_tab(id)}
-			>
-				{name}.{type}
-				{#if id === current && `${name}.${type}` != 'App.svelte'}
-					<button
-						onclick={() => {
-							Repl.remove_tab(id);
-						}}
-						class="ml-1"
-					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke-width="1.5"
-							stroke="currentColor"
-							class="w-6 h-6"
-						>
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-							/>
-						</svg>
-					</button>
-				{/if}
-			</li>
-		{/each}
-	</ul>
-	<button onclick={new_tab} class="p-2 bg-slate-950 hover:bg-slate-800 text-slate-100">
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			fill="none"
-			viewBox="0 0 24 24"
-			stroke-width="1.5"
-			stroke="currentColor"
-			class="w-5 h-5"
+<div
+	class="flex h-12 shrink-0 items-center gap-1 overflow-x-auto bg-slate-950 px-2 text-sm font-medium whitespace-nowrap text-slate-300"
+>
+	{#each files as file, i (file.name + '.' + file.type)}
+		<button
+			type="button"
+			class="aria-pressed:bg-white/10 aria-pressed:text-white"
+			aria-pressed={current === i}
+			onclick={() => (current = i)}
 		>
-			<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
-		</svg>
-	</button>
+			{file.name}.{file.type}
+		</button>
+		{#if current === i && i > 0}
+			<button type="button" aria-label={'Remove ' + file.name} onclick={remove}>×</button>
+		{/if}
+	{/each}
+	<button type="button" aria-label="Add component" onclick={add}>+</button>
+	<div class="grow"></div>
+	<button type="button" aria-live="polite" onclick={copy}>{copied || 'Copy'}</button>
+	<button type="button" onclick={reset}>Reset</button>
 </div>
 
 <style>
-	ul {
-		margin: 0;
-		flex-wrap: nowrap;
+	button {
+		padding: 0.35rem 0.6rem;
+		border-radius: 0.35rem;
 	}
-	li {
-		list-style-type: none;
-	}
-	.active {
-		text-decoration: underline;
-		display: inline-flex;
-		color: #fff;
+	button:hover {
+		background: #334155;
+		color: white;
 	}
 </style>

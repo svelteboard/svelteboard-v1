@@ -1,5 +1,5 @@
 <script>
-	import Repl from '$lib/repl/index.svelte';
+	import Repl from '#lib/repl/index.svelte';
 
 	let components = [
 		{
@@ -86,9 +86,6 @@
 <\/script>
 
 
-\<svelte:head>\
-	<script src='https://cdn.tailwindcss.com?plugins=forms,typography'>\</script\>\
-<\/svelte:head>
 
 
 <div class="prose prose-slate sm:prose-xl lg:prose-3xl p-4">
@@ -266,20 +263,6 @@ export const slashProps = writable({ editor: null, range: null });
 	];
 </script>
 
-<svelte:head>
-	<title>Svelte Tiptap Notion Clone</title>
-	<meta property="og:title" content="Svelte Tiptap Notion Clone" />
-	<meta property="og:site_name" content="Svelte Board" />
-	<meta property="og:url" content="https://svelteboard.com/tutorials/svnotion" />
-	<meta
-		property="og:description"
-		content="Building a Notion editor clone with Svelte, Tiptap and Tailwind."
-	/>
-	<meta property="og:type" content="article" />
-	<meta property="og:image" content="https://svelteboard.com/svnotion.png" />
-	<meta name="twitter:card" content="summary_large_image" />
-</svelte:head>
-
 <div class="max-w-3xl m-auto p-4 mt-32">
 	<h1 class="text-3xl tracking-tight font-extrabold text-slate-900 mb-4">
 		Svelte Tiptap Notion Clone
@@ -290,19 +273,18 @@ export const slashProps = writable({ editor: null, range: null });
 				title="Svnotion Demo"
 				src="https://www.loom.com/embed/3b8365cf2fdf4777be78f49f5ce318e2"
 				frameborder="0"
-				webkitallowfullscreen
-				mozallowfullscreen
 				allowfullscreen
 				style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
-			/>
+			></iframe>
 		</div>
 		<p>
 			<b>Demo site:</b>
-			<a href="http://svelte-tiptap.vercel.app/" target="_blank">svelte-tiptap.vercel.app</a> <br />
+			<a href="https://svelte-tiptap.vercel.app/" target="_blank">svelte-tiptap.vercel.app</a>
+			<br />
 			<b>Github Repo:</b>
-			<a href="https://github.com/andheller/svelte-tiptap" target="_blank"
-				>github.com/andheller/svelte-tiptap</a
-			>.
+			<a href="https://github.com/andheller/svelte-tiptap" target="_blank">
+				github.com/andheller/svelte-tiptap
+			</a>.
 		</p>
 		<h2>Overview</h2>
 		<p>
@@ -316,5 +298,5 @@ export const slashProps = writable({ editor: null, range: null });
 </div>
 
 <div class="max-w-full m-auto h-[700px] border shadow-xl rounded-lg overflow-clip mt-8">
-	<Repl bind:components />
+	<Repl {components} />
 </div>

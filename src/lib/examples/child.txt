@@ -1,0 +1,13 @@
+<script>
+	let { value, choose } = $props();
+</script>
+
+<div class="my-4 flex gap-2">
+	{#each [1, 2, 3, 4, 5] as n}
+		<button type="button" aria-pressed={n === value}
+			class="size-10 rounded border aria-pressed:bg-green-100"
+			onclick={() => choose(n)}>
+			{n}
+		</button>
+	{/each}
+</div>
