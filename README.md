@@ -38,3 +38,5 @@ pnpm preview
 The tests start a production preview on port 4281. They block outside HTTP requests, run the embedded examples, edit source, recover from errors, test file deletion, verify worker cleanup and check the sitemap. Every sitemap page is also checked at mobile width.
 
 Use `pnpm build` on Cloudflare Pages and serve `.svelte-kit/cloudflare`. This is a static site. Pages handles the legacy redirects in `static/_redirects`. A server-side compiler or Cloudflare Worker is unnecessary. Serve the emitted .wasm file as `application/wasm`. After deploying, check /repl, /blog/svnotion, /sitemap.xml and a legacy /tutorials URL on the public origin.
+
+Keep `static/404.html` at the root of the build. Without it, Pages serves the homepage with a successful status for missing pages and assets. Check that `curl -I https://svelteboard.com/missing-page-test` returns HTTP 404 after deploying.
